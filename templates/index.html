@@ -3,170 +3,229 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LinkPulse — URL Shortener</title>
+  <title>LinkPulse — Smart URL Shortener</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: #060913;
+      background-image:
+        radial-gradient(at 15% 5%, rgba(99, 102, 241, 0.16) 0px, transparent 50%),
+        radial-gradient(at 85% 15%, rgba(168, 85, 247, 0.12) 0px, transparent 50%);
+    }
+    .glass-card {
+      background: rgba(15, 23, 42, 0.68);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+  </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen font-sans">
-  <div class="max-w-4xl mx-auto px-4 py-10">
-    <!-- Header -->
-    <header class="mb-8 flex items-center justify-between">
-      <div>
-        <h1 class="text-3xl font-bold tracking-tight text-indigo-400">LinkPulse</h1>
-        <p class="text-slate-400 text-sm mt-1">Full-Stack URL Shortener (Python, Flask &amp; SQLite)</p>
+<body class="text-slate-100 min-h-screen">
+  <!-- Navbar -->
+  <nav class="sticky top-0 z-20 glass-card border-b border-slate-800/80">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-lg shadow-indigo-500/25">
+          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
+          </svg>
+        </div>
+        <span class="text-lg font-bold tracking-tight text-white">LinkPulse</span>
       </div>
-      <div class="text-right">
-        <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-          API Connected
-        </span>
-      </div>
-    </header>
+      
+    </div>
+  </nav>
 
-    <!-- Shorten Form -->
-    <section class="bg-slate-900 border border-slate-800 rounded-xl p-6 mb-8 shadow-lg">
-      <form id="shorten-form" class="space-y-4">
-        <div>
-          <label class="block text-sm font-medium text-slate-300 mb-1">Destination URL</label>
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 py-10 space-y-8">
+    <!-- Hero Header -->
+    <div class="text-center max-w-2xl mx-auto">
+      <h1 class="text-4xl sm:text-5xl font-extrabold tracking-tight text-white mb-3">
+        Shorten links, <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-purple-400">track every click.</span>
+      </h1>
+      <p class="text-slate-400 text-sm sm:text-base">
+        Turn long URLs into clean, memorable links with optional custom aliases and real-time click analytics.
+      </p>
+    </div>
+
+    <!-- Shorten Form Card -->
+    <section class="glass-card border border-slate-800/80 rounded-2xl p-6 sm:p-7 shadow-2xl shadow-black/40">
+      <form id="shorten-form" class="grid grid-cols-1 md:grid-cols-12 gap-4">
+        <div class="md:col-span-6">
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Destination URL</label>
           <input
-            type="url"
+            type="text"
             id="url-input"
             required
             placeholder="https://example.com/very/long/url"
-            class="w-full px-4 py-2.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100 focus:outline-none focus:border-indigo-500"
+            class="w-full px-4 py-3 rounded-xl bg-slate-950/70 border border-slate-700/80 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-500/20 transition"
           />
         </div>
-        <div class="flex flex-col sm:flex-row gap-4">
-          <div class="flex-1">
-            <label class="block text-sm font-medium text-slate-300 mb-1">Custom Alias (Optional)</label>
-            <input
-              type="text"
-              id="alias-input"
-              placeholder="e.g. my-resume"
-              class="w-full px-4 py-2.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-100 focus:outline-none focus:border-indigo-500"
-            />
-          </div>
-          <div class="flex items-end">
-            <button
-              type="submit"
-              class="w-full sm:w-auto px-6 py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 font-medium text-white transition"
-            >
-              Shorten URL
-            </button>
-          </div>
+        <div class="md:col-span-3">
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Custom Alias <span class="text-slate-500 normal-case font-normal">(optional)</span></label>
+          <input
+            type="text"
+            id="alias-input"
+            placeholder="e.g. portfolio"
+            class="w-full px-4 py-3 rounded-xl bg-slate-950/70 border border-slate-700/80 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-500/20 transition"
+          />
         </div>
-        <p id="error-msg" class="text-sm text-rose-400 hidden"></p>
+        <div class="md:col-span-3 flex items-end">
+          <button
+            type="submit"
+            class="w-full py-3 rounded-xl bg-gradient-to-r from-indigo-500 to-purple-500 hover:from-indigo-400 hover:to-purple-400 font-semibold text-white shadow-lg shadow-indigo-500/25 transition active:scale-[0.99]"
+          >
+            Shorten URL
+          </button>
+        </div>
       </form>
+      <p id="error-msg" class="mt-3 text-sm text-rose-400 hidden bg-rose-500/10 border border-rose-500/30 rounded-xl px-3.5 py-2"></p>
+    </section>
+
+    <!-- Stats Cards -->
+    <section class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div class="glass-card border border-slate-800/80 rounded-2xl p-5">
+        <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Total Links</p>
+        <p id="stat-links" class="text-3xl font-extrabold text-white mt-1.5">0</p>
+      </div>
+      <div class="glass-card border border-slate-800/80 rounded-2xl p-5">
+        <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Total Clicks</p>
+        <p id="stat-clicks" class="text-3xl font-extrabold text-indigo-400 mt-1.5">0</p>
+      </div>
+      <div class="glass-card border border-slate-800/80 rounded-2xl p-5">
+        <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Most Clicked</p>
+        <p id="stat-top" class="text-xl font-bold text-purple-400 mt-2 truncate">—</p>
+      </div>
     </section>
 
     <!-- Links Table -->
-    <section class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden shadow-lg">
-      <div class="px-6 py-4 border-b border-slate-800 flex items-center justify-between">
-        <h2 class="text-lg font-semibold">Your Shortened Links</h2>
-        <span id="link-count" class="text-xs text-slate-400">0 links</span>
+    <section class="glass-card border border-slate-800/80 rounded-2xl overflow-hidden shadow-xl">
+      <div class="px-6 py-4 border-b border-slate-800/80 flex items-center justify-between">
+        <h2 class="text-base font-semibold text-white">Your Shortened Links</h2>
+        <button onclick="loadLinks()" class="text-xs px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700/80 transition">
+          Refresh Stats
+        </button>
       </div>
       <div class="overflow-x-auto">
         <table class="w-full text-left text-sm">
-          <thead class="bg-slate-950/60 text-slate-400 uppercase text-xs">
+          <thead class="bg-slate-950/60 text-slate-400 uppercase text-[11px] tracking-wider">
             <tr>
-              <th class="px-6 py-3">Short URL</th>
-              <th class="px-6 py-3">Original URL</th>
-              <th class="px-6 py-3 text-center">Clicks</th>
-              <th class="px-6 py-3 text-right">Actions</th>
+              <th class="px-6 py-3.5">Short Link</th>
+              <th class="px-6 py-3.5">Original URL</th>
+              <th class="px-6 py-3.5 text-center">Clicks</th>
+              <th class="px-6 py-3.5 text-right">Actions</th>
             </tr>
           </thead>
-          <tbody id="links-table" class="divide-y divide-slate-800">
+          <tbody id="links-table" class="divide-y divide-slate-800/60">
             <tr>
-              <td colspan="4" class="px-6 py-8 text-center text-slate-500">
-                Loading links...
-              </td>
+              <td colspan="4" class="px-6 py-10 text-center text-slate-500">Loading links...</td>
             </tr>
           </tbody>
         </table>
       </div>
     </section>
-  </div>
+  </main>
+
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-3 rounded-xl bg-slate-900 border border-indigo-500/40 text-indigo-300 text-sm font-medium shadow-2xl"></div>
 
   <script>
-    const form = document.getElementById("shorten-form");
-    const urlInput = document.getElementById("url-input");
-    const aliasInput = document.getElementById("alias-input");
-    const errorMsg = document.getElementById("error-msg");
-    const tableBody = document.getElementById("links-table");
-    const linkCount = document.getElementById("link-count");
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.classList.remove("hidden");
+      setTimeout(() => toast.classList.add("hidden"), 2200);
+    }
+
+    async function copyLink(url) {
+      await navigator.clipboard.writeText(url);
+      showToast("Copied to clipboard!");
+    }
 
     async function loadLinks() {
       const res = await fetch("/api/links");
       const links = await res.json();
-      linkCount.textContent = `${links.length} link${links.length === 1 ? "" : "s"}`;
 
+      document.getElementById("stat-links").textContent = links.length;
+      const totalClicks = links.reduce((sum, l) => sum + Number(l.clicks || 0), 0);
+      document.getElementById("stat-clicks").textContent = totalClicks;
+
+      if (links.length > 0) {
+        const top = [...links].sort((a, b) => b.clicks - a.clicks)[0];
+        document.getElementById("stat-top").textContent = `/${top.short_code} (${top.clicks})`;
+      } else {
+        document.getElementById("stat-top").textContent = "—";
+      }
+
+      const tbody = document.getElementById("links-table");
       if (links.length === 0) {
-        tableBody.innerHTML = `
-          <tr>
-            <td colspan="4" class="px-6 py-8 text-center text-slate-500">
-              No links yet. Create your first short link above!
-            </td>
-          </tr>`;
+        tbody.innerHTML = `<tr><td colspan="4" class="px-6 py-12 text-center text-slate-500">No links yet. Shorten your first URL above!</td></tr>`;
         return;
       }
 
-      tableBody.innerHTML = links.map(link => `
-        <tr class="hover:bg-slate-800/40 transition">
-          <td class="px-6 py-4 font-medium text-indigo-400">
-            <a href="${link.short_url}" target="_blank" onclick="setTimeout(loadLinks, 500)" class="hover:underline">
-              ${link.short_url}
-            </a>
-          </td>
-          <td class="px-6 py-4 text-slate-300 max-w-xs truncate" title="${link.original_url}">
-            ${link.original_url}
-          </td>
-          <td class="px-6 py-4 text-center">
-            <span class="px-2.5 py-1 rounded-full bg-slate-800 text-slate-200 text-xs font-semibold">
-              ${link.clicks}
-            </span>
-          </td>
-          <td class="px-6 py-4 text-right space-x-2">
-            <button onclick="copyLink('${link.short_url}')" class="text-xs px-3 py-1.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200">
-              Copy
-            </button>
-            <button onclick="deleteLink('${link.short_code}')" class="text-xs px-3 py-1.5 rounded bg-rose-500/10 hover:bg-rose-500/20 text-rose-400">
-              Delete
-            </button>
-          </td>
-        </tr>
-      `).join("");
+      const base = window.location.origin;
+      tbody.innerHTML = links.map(link => {
+        const shortUrl = `${base}/${link.short_code}`;
+        return `
+          <tr class="hover:bg-slate-800/40 transition">
+            <td class="px-6 py-4 whitespace-nowrap">
+              <a href="/${link.short_code}" target="_blank" class="font-semibold text-indigo-400 hover:text-indigo-300 transition">
+                /${link.short_code}
+              </a>
+            </td>
+            <td class="px-6 py-4 max-w-xs truncate text-slate-400" title="${link.original_url}">
+              ${link.original_url}
+            </td>
+            <td class="px-6 py-4 text-center whitespace-nowrap">
+              <span class="px-2.5 py-1 rounded-full bg-indigo-500/15 text-indigo-300 border border-indigo-500/20 text-xs font-bold">
+                ${link.clicks}
+              </span>
+            </td>
+            <td class="px-6 py-4 text-right whitespace-nowrap space-x-2">
+              <button onclick="copyLink('${shortUrl}')" class="text-xs px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700/80 transition">
+                Copy
+              </button>
+              <button onclick="deleteLink(${link.id})" class="text-xs px-3 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/20 transition">
+                Delete
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join("");
     }
 
-    form.addEventListener("submit", async (e) => {
+    document.getElementById("shorten-form").addEventListener("submit", async (e) => {
       e.preventDefault();
+      const errorMsg = document.getElementById("error-msg");
       errorMsg.classList.add("hidden");
 
       const res = await fetch("/api/shorten", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          url: urlInput.value.trim(),
-          custom_alias: aliasInput.value.trim()
+          url: document.getElementById("url-input").value.trim(),
+          alias: document.getElementById("alias-input").value.trim()
         })
       });
 
       const data = await res.json();
       if (!res.ok) {
-        errorMsg.textContent = data.error || "Something went wrong.";
+        errorMsg.textContent = data.error || "Could not shorten URL.";
         errorMsg.classList.remove("hidden");
         return;
       }
 
-      urlInput.value = "";
-      aliasInput.value = "";
+      document.getElementById("url-input").value = "";
+      document.getElementById("alias-input").value = "";
+      showToast(`Created /${data.short_code}`);
       loadLinks();
     });
 
-    async function deleteLink(code) {
-      await fetch(`/api/links/${encodeURIComponent(code)}`, { method: "DELETE" });
+    async function deleteLink(id) {
+      await fetch(`/api/links/${id}`, { method: "DELETE" });
+      showToast("Link deleted");
       loadLinks();
-    }
-
-    function copyLink(url) {
-      navigator.clipboard.writeText(url);
     }
 
     loadLinks();

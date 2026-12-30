@@ -1,22 +1,19 @@
 import sqlite3
 import string
 import random
-from urllib.parse import urlparse
-from flask import Flask, request, jsonify, redirect, render_template
+from flask import Flask, jsonify, redirect, render_template, request
 
 app = Flask(__name__)
 DB_PATH = "database.db"
 
 
 def get_db():
-    """Opens a connection to the SQLite database."""
     conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
     return conn
 
 
 def init_db():
-    """Creates the 'links' table if it doesn't already exist."""
     with get_db() as conn:
         conn.execute("""
             CREATE TABLE IF NOT EXISTS links (
@@ -29,109 +26,75 @@ def init_db():
         """)
 
 
-def is_valid_url(url: str) -> bool:
-    """Checks that the URL starts with http:// or https:// and has a domain."""
-    parsed = urlparse(url)
-    return parsed.scheme in ("http", "https") and bool(parsed.netloc)
-
-
-def generate_short_code(length: int = 6) -> str:
-    """Generates a random 6-character alphanumeric code."""
+def generate_code(length=6):
     chars = string.ascii_letters + string.digits
-    return "".join(random.choices(chars, k=length))
+    return "".join(random.choice(chars) for _ in range(length))
 
 
 @app.route("/")
 def home():
-    """Serves the dashboard UI from templates/index.html."""
     return render_template("index.html")
 
 
 @app.route("/api/links", methods=["GET"])
 def get_links():
-    """Returns all saved links as JSON, newest first."""
     with get_db() as conn:
         rows = conn.execute(
-            "SELECT short_code, original_url, clicks, created_at FROM links ORDER BY id DESC"
+            "SELECT id, short_code, original_url, clicks, created_at FROM links ORDER BY id DESC"
         ).fetchall()
-
-    base_url = request.host_url
-    links = [
-        {
-            "short_code": row["short_code"],
-            "short_url": f"{base_url}{row['short_code']}",
-            "original_url": row["original_url"],
-            "clicks": row["clicks"],
-            "created_at": row["created_at"],
-        }
-        for row in rows
-    ]
-    return jsonify(links), 200
+    return jsonify([dict(r) for r in rows]), 200
 
 
 @app.route("/api/shorten", methods=["POST"])
 def shorten_url():
-    """Validates a long URL, stores it with a short code, and returns JSON."""
     data = request.get_json(silent=True) or {}
     original_url = (data.get("url") or "").strip()
-    custom_alias = (data.get("custom_alias") or "").strip()
+    custom_alias = (data.get("alias") or "").strip()
 
-    if not is_valid_url(original_url):
-        return jsonify({"error": "Please enter a valid URL starting with http:// or https://"}), 400
+    if not original_url:
+        return jsonify({"error": "Please enter a URL to shorten."}), 400
+    if not original_url.startswith(("http://", "https://")):
+        original_url = "https://" + original_url
 
-    with get_db() as conn:
-        if custom_alias:
-            exists = conn.execute(
-                "SELECT 1 FROM links WHERE short_code = ?", (custom_alias,)
-            ).fetchone()
-            if exists:
-                return jsonify({"error": "That custom alias is already in use."}), 409
-            short_code = custom_alias
-        else:
-            short_code = generate_short_code()
-            while conn.execute(
-                "SELECT 1 FROM links WHERE short_code = ?", (short_code,)
-            ).fetchone():
-                short_code = generate_short_code()
+    short_code = custom_alias if custom_alias else generate_code()
+    if not all(c.isalnum() or c in "-_" for c in short_code):
+        return jsonify({"error": "Alias can only use letters, numbers, hyphens, or underscores."}), 400
 
-        conn.execute(
-            "INSERT INTO links (short_code, original_url) VALUES (?, ?)",
-            (short_code, original_url),
-        )
+    try:
+        with get_db() as conn:
+            conn.execute(
+                "INSERT INTO links (short_code, original_url) VALUES (?, ?)",
+                (short_code, original_url),
+            )
+    except sqlite3.IntegrityError:
+        return jsonify({"error": "That custom alias is already taken."}), 409
 
     return jsonify({
         "short_code": short_code,
-        "short_url": f"{request.host_url}{short_code}",
         "original_url": original_url,
-        "clicks": 0,
+        "clicks": 0
     }), 201
 
 
-@app.route("/api/links/<short_code>", methods=["DELETE"])
-def delete_link(short_code):
-    """Deletes a link by its short code."""
+@app.route("/api/links/<int:link_id>", methods=["DELETE"])
+def delete_link(link_id):
     with get_db() as conn:
-        cursor = conn.execute("DELETE FROM links WHERE short_code = ?", (short_code,))
+        cursor = conn.execute("DELETE FROM links WHERE id = ?", (link_id,))
     if cursor.rowcount == 0:
-        return jsonify({"error": "Link not found"}), 404
-    return jsonify({"message": "Deleted"}), 200
+        return jsonify({"error": "Link not found."}), 404
+    return jsonify({"message": "Deleted."}), 200
 
 
 @app.route("/<short_code>")
-def redirect_to_original(short_code):
-    """Looks up the short code, increments click count, and returns an HTTP 302 redirect."""
+def redirect_to_url(short_code):
     with get_db() as conn:
         row = conn.execute(
-            "SELECT original_url FROM links WHERE short_code = ?", (short_code,)
+            "SELECT id, original_url FROM links WHERE short_code = ?",
+            (short_code,),
         ).fetchone()
-
         if not row:
-            return jsonify({"error": "Short link not found"}), 404
-
-        conn.execute(
-            "UPDATE links SET clicks = clicks + 1 WHERE short_code = ?", (short_code,)
-        )
-
+            return "Short link not found.", 404
+        conn.execute("UPDATE links SET clicks = clicks + 1 WHERE id = ?", (row["id"],))
     return redirect(row["original_url"], code=302)
 
 
